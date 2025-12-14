@@ -1,0 +1,43 @@
+{
+  "name": "geo-studio-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GEO Studio - 品牌分析系统前端",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "lint": "vue-cli-service lint"
+  },
+  "dependencies": {
+    "@types/three": "^0.181.0",
+    "axios": "^1.5.0",
+    "chart.js": "^4.4.0",
+    "d3": "^7.9.0",
+    "echarts": "^6.0.0",
+    "gsap": "^3.13.0",
+    "highcharts": "^12.4.0",
+    "marked": "^9.1.0",
+    "pinia": "^2.1.6",
+    "three": "^0.181.2",
+    "vue": "^3.3.4",
+    "vue-chartjs": "^5.2.0",
+    "vue-router": "^4.2.4"
+  },
+  "devDependencies": {
+    "@babel/plugin-syntax-jsx": "^7.27.1",
+    "@vue/cli-plugin-babel": "~5.0.8",
+    "@vue/cli-plugin-router": "~5.0.8",
+    "@vue/cli-service": "~5.0.8",
+    "autoprefixer": "^10.4.15",
+    "eslint": "^8.49.0",
+    "eslint-plugin-vue": "^9.17.0",
+    "postcss": "^8.4.29",
+    "tailwindcss": "^3.3.3"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ]
+}

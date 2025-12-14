@@ -1,0 +1,612 @@
+<template>
+  <div class="min-h-screen bg-slate-50">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm">
+      <div class="max-w-6xl mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-2xl font-bold text-brand">GEO Studio</h1>
+          <div class="flex items-center gap-4">
+            <router-link to="/tasks" class="text-gray-700 hover:text-brand">任务历史</router-link>
+            <div class="flex items-center gap-2">
+              <span class="text-gray-700">{{ user?.username }}</span>
+              <button @click="handleLogout" class="text-red-500 hover:text-red-700">退出</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="max-w-6xl mx-auto px-6 py-8">
+      <!-- 步骤1：输入关键词 -->
+      <section class="mb-8">
+        <div class="bg-white rounded-2xl shadow-card p-6">
+          <h2 class="text-lg font-semibold mb-4">请输入你想了解的核心关键词</h2>
+          <p class="text-sm text-gray-500 mb-4">
+            例如：<span class="font-medium">生发洗发水、户外露营帐篷、AI 写作工具</span>
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex gap-3">
+              <input
+                v-model="keyword"
+                type="text"
+                placeholder="请输入你想了解的核心关键词"
+                class="flex-1 rounded-xl border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-brand focus:border-transparent outline-none"
+              />
+              <button
+                @click="generateQuestions"
+                :disabled="loading || !keyword"
+                class="rounded-xl bg-brand px-6 py-3 text-white hover:bg-brand-dark disabled:bg-gray-400"
+              >
+                {{ loading ? '生成中...' : '生成问题' }}
+              </button>
+            </div>
+
+            <!-- 品牌信息 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">我的品牌</label>
+                <input
+                  v-model="myBrand"
+                  type="text"
+                  placeholder="请输入您的品牌名称"
+                  class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-brand focus:border-transparent outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">竞品品牌（逗号分隔）</label>
+                <input
+                  v-model="competitorBrandsInput"
+                  type="text"
+                  placeholder="如：品牌A, 品牌B"
+                  class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-brand focus:border-transparent outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 问题场景分布饼状图 -->
+      <section v-if="scenarios.length > 0" class="mb-8">
+        <div class="bg-white rounded-2xl shadow-card p-6">
+          <h3 class="text-lg font-semibold mb-4">问题场景分布</h3>
+          <div ref="pieChart" style="width: 100%; height: 400px;"></div>
+        </div>
+      </section>
+
+      <!-- 自定义问题输入 -->
+      <section v-if="questions.length > 0" class="mb-8">
+        <div class="bg-white rounded-2xl shadow-card p-6">
+          <h3 class="text-lg font-semibold mb-4">添加自定义问题</h3>
+          <p class="text-sm text-gray-500 mb-4">除了系统生成的问题，你也可以添加自己想问的问题</p>
+          <div class="flex gap-3">
+            <input
+              v-model="customQuestion"
+              type="text"
+              placeholder="输入你想问的问题..."
+              class="flex-1 rounded-xl border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-brand focus:border-transparent outline-none"
+              @keypress.enter="addCustomQuestion"
+            />
+            <button
+              @click="addCustomQuestion"
+              :disabled="!customQuestion.trim()"
+              class="rounded-xl bg-gray-600 px-6 py-3 text-white hover:bg-gray-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+            >
+              添加问题
+            </button>
+          </div>
+          <p class="mt-3 text-xs text-gray-500">按回车键或点击"添加问题"按钮将问题加入待选列表</p>
+        </div>
+      </section>
+
+      <!-- 问题列表 -->
+      <section v-if="questions.length > 0" class="mb-8">
+        <div class="bg-white rounded-2xl shadow-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">
+              问题列表 (已选: {{ selectedQuestions.length }}/10)
+            </h3>
+            <button
+              @click="showModelSelection"
+              :disabled="selectedQuestions.length < 1 || selectedQuestions.length > 10"
+              class="rounded-lg bg-brand px-6 py-2 text-white hover:bg-brand-dark disabled:bg-gray-400"
+            >
+              下一步：选择模型
+            </button>
+          </div>
+
+          <!-- 场景过滤 -->
+          <div v-if="scenarios.length > 0" class="flex gap-2 mb-4 overflow-x-auto pb-2">
+            <button
+              @click="selectedScenario = 'all'"
+              :class="[
+                'whitespace-nowrap rounded-lg px-4 py-2 text-sm',
+                selectedScenario === 'all' 
+                  ? 'bg-brand text-white' 
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ]"
+            >
+              全部问题
+            </button>
+            <button
+              v-for="scenario in scenarios"
+              :key="scenario.name"
+              @click="selectedScenario = scenario.name"
+              :class="[
+                'whitespace-nowrap rounded-lg px-4 py-2 text-sm',
+                selectedScenario === scenario.name 
+                  ? 'bg-brand text-white' 
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ]"
+            >
+              {{ scenario.name }}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              v-for="(question, index) in filteredQuestions"
+              :key="index"
+              @click="toggleQuestion(question)"
+              class="border rounded-xl p-4 cursor-pointer transition-colors"
+              :class="question.selected ? 'border-brand bg-brand/5' : 'border-gray-300 hover:border-brand/50'"
+            >
+              <div class="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  :checked="question.selected"
+                  :disabled="!question.selected && selectedQuestions.length >= 10"
+                  class="mt-1"
+                  @click.stop="toggleQuestion(question)"
+                />
+                <div class="flex-1">
+                  <p class="text-sm">{{ question.text }}</p>
+                  <span v-if="question.category" class="inline-block mt-1 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                    {{ question.category }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模型选择对话框 -->
+      <div v-if="showModelModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showModelModal = false">
+        <div class="bg-white rounded-2xl shadow-xl p-8 max-w-2xl w-full mx-4">
+          <h3 class="text-xl font-semibold mb-4">选择分析模型</h3>
+          <p class="text-sm text-gray-600 mb-6">选择一个或多个模型进行品牌分析（多模型可对比结果）</p>
+          
+          <div class="space-y-3 mb-6">
+            <div
+              v-for="model in availableModels"
+              :key="model"
+              @click="toggleModel(model)"
+              class="border rounded-lg p-4 cursor-pointer transition-colors"
+              :class="selectedModels.includes(model) ? 'border-brand bg-brand/5' : 'border-gray-300 hover:border-brand/50'"
+            >
+              <div class="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  :checked="selectedModels.includes(model)"
+                  class="h-4 w-4"
+                  @click.stop="toggleModel(model)"
+                />
+                <div class="flex-1">
+                  <p class="font-medium">{{ getModelName(model) }}</p>
+                  <p class="text-sm text-gray-500">{{ getModelDescription(model) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="modelError" class="text-red-500 text-sm mb-4">
+            {{ modelError }}
+          </div>
+
+          <div class="flex gap-3">
+            <button
+              @click="showModelModal = false"
+              class="flex-1 rounded-lg border border-gray-300 px-6 py-3 text-gray-700 hover:bg-gray-50"
+            >
+              取消
+            </button>
+            <button
+              @click="submitTask"
+              :disabled="selectedModels.length === 0 || submitting"
+              class="flex-1 rounded-lg bg-brand px-6 py-3 text-white hover:bg-brand-dark disabled:bg-gray-400"
+            >
+              {{ submitting ? '提交中...' : `开始分析 (${selectedModels.length}个模型)` }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 错误提示 -->
+      <div v-if="error" class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+        {{ error }}
+      </div>
+    </main>
+  </div>
+</template>
+
+<script>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import questionService from '@/services/questionService'
+import taskService from '@/services/taskService'
+
+export default {
+  name: 'Home',
+  setup() {
+    const router = useRouter()
+    const authStore = useAuthStore()
+    const user = computed(() => authStore.user)
+
+    const keyword = ref('')
+    const myBrand = ref('')
+    const competitorBrandsInput = ref('')
+    const questions = ref([])
+    const scenarios = ref([])
+    const selectedScenario = ref('all')
+    const customQuestion = ref('')
+    const loading = ref(false)
+    const submitting = ref(false)
+    const error = ref('')
+    const showModelModal = ref(false)
+    const selectedModels = ref(['DeepSeek'])
+    const availableModels = ref(['DeepSeek', 'Kimi', 'DouBao', 'Qwen', '元宝'])
+    const modelError = ref('')
+    const pieChart = ref(null)
+
+    const selectedQuestions = computed(() => {
+      return questions.value.filter(q => q.selected)
+    })
+
+    const filteredQuestions = computed(() => {
+      if (selectedScenario.value === 'all') {
+        return questions.value
+      }
+      return questions.value.filter(q => q.category === selectedScenario.value)
+    })
+
+    const handleLogout = () => {
+      authStore.logout()
+      router.push('/login')
+    }
+
+    const generateQuestions = async () => {
+      if (!keyword.value.trim()) {
+        error.value = '请输入关键词'
+        return
+      }
+
+      loading.value = true
+      error.value = ''
+
+      try {
+        const competitorBrands = competitorBrandsInput.value
+          .split(',')
+          .map(b => b.trim())
+          .filter(b => b)
+
+        const result = await questionService.generateQuestions(
+          keyword.value,
+          myBrand.value,
+          competitorBrands
+        )
+
+        // 保存场景数据
+        scenarios.value = result.scenarios || []
+        
+        // 转换问题格式，添加category信息
+        questions.value = []
+        if (result.scenarios && result.scenarios.length > 0) {
+          result.scenarios.forEach(scenario => {
+            scenario.questions.forEach(q => {
+              questions.value.push({
+                text: q,
+                category: scenario.name,
+                selected: false
+              })
+            })
+          })
+        } else {
+          questions.value = result.questions.map(q => ({
+            text: q,
+            category: '通用场景',
+            selected: false
+          }))
+        }
+
+        // 绘制饼状图
+        if (scenarios.value.length > 0) {
+          await renderPieChart()
+        }
+      } catch (err) {
+        error.value = err.response?.data?.error || '生成问题失败'
+      } finally {
+        loading.value = false
+      }
+    }
+
+    const toggleQuestion = (question) => {
+      const selected = questions.value.filter(q => q.selected).length
+      if (!question.selected && selected >= 10) {
+        return
+      }
+      question.selected = !question.selected
+    }
+
+    const showModelSelection = () => {
+      if (selectedQuestions.value.length < 1 || selectedQuestions.value.length > 10) {
+        error.value = '请选择1-10个问题'
+        return
+      }
+      showModelModal.value = true
+      modelError.value = ''
+    }
+
+    const toggleModel = (model) => {
+      const index = selectedModels.value.indexOf(model)
+      if (index > -1) {
+        selectedModels.value.splice(index, 1)
+      } else {
+        selectedModels.value.push(model)
+      }
+    }
+
+    const getModelName = (model) => {
+      const names = {
+        'DeepSeek': 'DeepSeek',
+        'Kimi': 'Kimi',
+        'DouBao': '豆包',
+        'Qwen': '通义千问',
+        '元宝': '腾讯混元'
+      }
+      return names[model] || model
+    }
+
+    const getModelDescription = (model) => {
+      const descriptions = {
+        'DeepSeek': '推理能力强，适合复杂分析',
+        'Kimi': '长文本处理，上下文理解好',
+        'DouBao': '响应快速，性价比高',
+        'Qwen': '阿里出品，综合能力均衡',
+        '元宝': '腾讯出品，中文理解优秀'
+      }
+      return descriptions[model] || '大语言模型'
+    }
+
+    const addCustomQuestion = () => {
+      if (!customQuestion.value.trim()) {
+        error.value = '请输入问题内容'
+        setTimeout(() => error.value = '', 2000)
+        return
+      }
+
+      // 检查是否已存在
+      const exists = questions.value.some(q => q.text === customQuestion.value.trim())
+      if (exists) {
+        error.value = '该问题已存在'
+        setTimeout(() => error.value = '', 2000)
+        return
+      }
+
+      // 添加到问题列表
+      questions.value.unshift({
+        text: customQuestion.value.trim(),
+        category: '自定义',
+        selected: false
+      })
+
+      // 清空输入框
+      customQuestion.value = ''
+
+      // 显示成功提示
+      error.value = ''
+    }
+
+    const renderPieChart = async () => {
+      // 等待 Plotly 加载完成
+      await new Promise((resolve) => {
+        if (window.Plotly) {
+          resolve()
+        } else {
+          const checkPlotly = setInterval(() => {
+            if (window.Plotly) {
+              clearInterval(checkPlotly)
+              resolve()
+            }
+          }, 100)
+          // 超时10秒
+          setTimeout(() => {
+            clearInterval(checkPlotly)
+            resolve()
+          }, 10000)
+        }
+      })
+      
+      if (!pieChart.value || scenarios.value.length === 0 || !window.Plotly) {
+        return
+      }
+
+      // 准备三层嵌套饼图数据
+      // 中心：关键词
+      // 第二层：场景分类
+      // 最外层：具体问题
+      
+      const scenarioLabels = []
+      const scenarioValues = []
+      const questionLabels = []
+      const questionTexts = []
+      const questionValues = []
+      const questionParents = []
+      
+      // 颜色方案
+      const scenarioColors = [
+        '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', 
+        '#10b981', '#06b6d4', '#f43f5e', '#84cc16'
+      ]
+      
+      scenarios.value.forEach((scenario, index) => {
+        const scenarioColor = scenarioColors[index % scenarioColors.length]
+        
+        // 添加场景（第二层）
+        scenarioLabels.push(scenario.name)
+        scenarioValues.push(scenario.questions.length)
+        
+        // 添加该场景下的具体问题（最外层）
+        scenario.questions.forEach((question) => {
+          // 使用问题对象的text属性
+          const questionText = question.text || question
+          // 截断过长的问题用于label
+          const shortLabel = questionText.length > 20 
+            ? questionText.substring(0, 20) + '...' 
+            : questionText
+          
+          questionLabels.push(shortLabel)
+          questionTexts.push(questionText)  // 完整问题文本用于hover
+          questionValues.push(1)
+          questionParents.push(scenario.name)
+        })
+      })
+
+      // 使用sunburst图实现三层嵌套效果
+      const data = [{
+        type: 'sunburst',
+        labels: [keyword.value, ...scenarioLabels, ...questionLabels],
+        parents: ['', ...Array(scenarioLabels.length).fill(keyword.value), ...questionParents],
+        values: [undefined, ...scenarioValues, ...questionValues],
+        textinfo: 'label',  // 只显示label，不显示百分比
+        hovertemplate: '<b>%{customdata}</b><br>占比: %{percentParent:.1f}%<extra></extra>',
+        customdata: [
+          keyword.value,  // 中心
+          ...scenarioLabels,  // 场景
+          ...questionTexts  // 完整问题文本
+        ],
+        textfont: {
+          size: [
+            12,  // 中心关键词字体大小
+            ...Array(scenarioLabels.length).fill(13),  // 场景字体
+            ...Array(questionLabels.length).fill(10)   // 问题字体（最小）
+          ],
+          color: '#1f2937'
+        },
+        marker: {
+          colors: [
+            '#e5e7eb', // 中心关键词浅灰色
+            ...scenarioColors.slice(0, scenarioLabels.length),
+            ...questionParents.map(parent => {
+              const index = scenarioLabels.indexOf(parent)
+              return scenarioColors[index % scenarioColors.length] + 'cc' // 最外层稍微透明
+            })
+          ],
+          line: { width: 2, color: '#ffffff' }
+        },
+        branchvalues: 'total',
+        insidetextorientation: 'radial'
+      }]
+
+      const layout = {
+        height: 650,
+        margin: { t: 20, b: 20, l: 20, r: 20 },
+        sunburstcolorway: scenarioColors,
+        font: {
+          family: 'Arial, sans-serif, "Microsoft YaHei", "PingFang SC"',
+          size: 11
+        },
+        // 调整中心文本大小
+        uniformtext: {
+          minsize: 10,
+          mode: 'hide'
+        }
+      }
+
+      const config = {
+        responsive: true,
+        displayModeBar: false,
+        locale: 'zh-CN'
+      }
+
+      // 清空之前的图表
+      window.Plotly.purge(pieChart.value)
+      // 绘制新图表
+      window.Plotly.newPlot(pieChart.value, data, layout, config)
+    }
+
+    const submitTask = async () => {
+      if (selectedQuestions.value.length < 1 || selectedQuestions.value.length > 10) {
+        modelError.value = '请选择1-10个问题'
+        return
+      }
+
+      if (selectedModels.value.length === 0) {
+        modelError.value = '请至少选择一个模型'
+        return
+      }
+
+      submitting.value = true
+      error.value = ''
+      modelError.value = ''
+
+      try {
+        const competitorBrands = competitorBrandsInput.value
+          .split(',')
+          .map(b => b.trim())
+          .filter(b => b)
+
+        const result = await taskService.createTask({
+          keyword: keyword.value,
+          myBrand: myBrand.value,
+          competitorBrands,
+          questions: selectedQuestions.value.map(q => q.text),
+          models: selectedModels.value
+        })
+
+        showModelModal.value = false
+        // 跳转到任务详情页面
+        router.push(`/tasks/${result.task_id}`)
+      } catch (err) {
+        modelError.value = err.response?.data?.error || '创建任务失败'
+      } finally {
+        submitting.value = false
+      }
+    }
+
+    return {
+      user,
+      keyword,
+      myBrand,
+      competitorBrandsInput,
+      questions,
+      scenarios,
+      selectedScenario,
+      customQuestion,
+      loading,
+      submitting,
+      error,
+      showModelModal,
+      selectedModels,
+      availableModels,
+      modelError,
+      selectedQuestions,
+      filteredQuestions,
+      pieChart,
+      handleLogout,
+      generateQuestions,
+      toggleQuestion,
+      showModelSelection,
+      toggleModel,
+      getModelName,
+      getModelDescription,
+      addCustomQuestion,
+      submitTask
+    }
+  }
+}
+</script>
+

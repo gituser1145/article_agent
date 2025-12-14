@@ -1,0 +1,138 @@
+﻿# Web框架核心
+Flask==3.0.0
+Flask-Cors==4.0.0
+Flask-SQLAlchemy==3.1.1
+fastapi==0.122.0
+uvicorn==0.38.0
+starlette==0.50.0 # FastAPI的底层WSGI框架
+Werkzeug==3.0.1  # Flask的底层WSGI工具包
+Jinja2==3.1.6  # Flask的默认模板引擎
+itsdangerous==2.2.0 # Flask及其相关库使用的安全工具，用于签名数据
+MarkupSafe==3.0.3  # Jinja2的依赖，用于HTML安全转义
+click  # Flask CLI的依赖，用于命令行接口
+python-multipart==0.0.20 # 用于处理 multipart/form-data 请求，FastAPI/Starlette的依赖
+
+# 数据库
+PyMySQL==1.1.0  # MySQL数据库驱动
+SQLAlchemy==2.0.23  # Python SQL ORM
+
+# 认证
+PyJWT==2.8.0  # JSON Web Tokens (JWT) 的实现
+
+# 环境变量
+python-dotenv==1.0.0  # 从 .env 文件加载环境变量
+
+# 日志
+loguru==0.7.2  # 强大的日志库
+
+# LangChain 生态系统
+langchain==1.1.0
+langchain-anthropic==1.2.0  # Anthropic模型接口
+langchain-classic==1.0.0 # 可能是旧版本或特定兼容包
+langchain-community==0.4.1  # 社区贡献组件
+langchain-core==1.1.0  # LangChain核心抽象
+langchain-openai==1.1.0  # OpenAI模型接口
+langchain-text-splitters==1.0.0  # 文本分割工具
+
+# LangGraph & Agent 框架
+langgraph==1.0.4
+langgraph-checkpoint==3.0.1  # LangGraph的状态检查点
+langgraph-prebuilt==1.0.5  # LangGraph的预构建组件
+langgraph-sdk  # LangGraph SDK
+langsmith==0.4.49  # LangChain/LangGraph的开发平台和调试工具
+
+# 大语言模型 (LLM) 客户端
+anthropic==0.75.0  # Anthropic API客户端
+openai==1.109.1  # OpenAI API客户端
+tiktoken==0.12.0  # OpenAI使用的token计算工具
+
+# HTTP 请求及异步IO
+requests==2.32.5  # 同步HTTP请求库
+httpx==0.27.0  # 异步HTTP请求库
+httpcore==1.0.9  # HTTPX 的底层HTTP/1.1和HTTP/2实现
+aiohttp==3.13.2  # 异步HTTP客户端/服务器框架
+aiofiles==25.1.0  # 异步文件I/O
+aiohappyeyeballs==2.6.1 # 用于aiohttp的Happy Eyeballs连接策略
+aiosignal==1.4.0 # aiohttp内部使用，用于信号分发
+async-timeout==4.0.3  # 对异步操作添加超时功能
+httpx-sse==0.4.3 # 用于处理HTTP SSE (Server-Sent Events)
+urllib3==2.5.0  # requests的底层依赖
+idna==3.11  # 国际化域名处理
+chardet==5.2.0  # 字符编码检测 (通常是 requests 的依赖)
+charset-normalizer==3.4.4 # 字符编码检测 (通常是 requests 的依赖)
+frozenlist==1.8.0 # aiohttp 的依赖，用于不可变列表
+multidict==6.7.0 # aiohttp 的依赖，用于多值字典
+yarl==1.22.0 # aiohttp 的依赖，用于URL解析和操作
+
+# 数据序列化与验证
+pydantic==2.9.2  # 数据验证和设置管理
+pydantic_core==2.23.4  # Pydantic 底层Rust实现
+pydantic-settings==2.12.0  # Pydantic 基于设置文件管理
+annotated-types==0.7.0  # Pydantic等库用于类型注解的额外功能
+marshmallow==3.26.1  # 对象序列化/反序列化库
+dataclasses-json==0.6.7 # 将数据类转换为JSON的库
+orjson==3.11.4  # 更快的JSON序列化库
+ormsgpack==1.12.0 # 更快的MessagePack序列化库
+jiter==0.12.0 # 类似orjson/ormsgpack的快速JSON/MessagePack库
+
+# 工具库
+tenacity==8.5.0  # 优雅的重试库，用于解决临时故障
+python-dateutil==2.8.2  # 日期时间解析和操作
+pytz==2023.3  # 时区处理
+PyYAML==6.0.3  # YAML序列化/反序列化
+tqdm==4.67.1  # 进度条显示
+regex==2025.11.3  # 增强的正则表达式库
+xxhash==3.6.0  # 快速非加密哈希算法
+zstandard==0.25.0 # Zstandard 压缩算法的Python绑定
+six==1.17.0  # Python 2和3兼容性工具 (很多老库的依赖)
+attrs==25.4.0 # 提供无 boilerplate 的 Python 类，常被其他库使用
+
+# PDF/Image 处理
+pdfkit==1.0.0  # HTML到PDF的转换工具 (通常需要 wkhtmltopdf)
+reportlab==4.0.8  # 生成PDF文档的库
+Pillow==12.0.0  # 图像处理库 (PIL fork)
+fonttools # 处理字体文件的工具，可能被 reportlab 或其他绘图/PDF库使用
+pdfplumber # PDF解析库，用于提取PDF布局和样式信息（可选，但推荐用于模板解析）
+cairosvg
+PyPDF2
+
+# 文档处理
+python-docx==1.2.0  # 读取、写入和创建Microsoft Word .docx文件
+lxml==6.0.2  # HTML/XML处理库，可能被 docx 或其他解析库使用
+jsonpatch==1.33  # 应用和生成JSON补丁
+jsonpointer==3.0.0  # JSON Pointer实现，用于JSON文档的部分引用
+annotated-doc==0.0.4  # 看起来是一个用于处理带注解文档的库
+docstring_parser==0.17.0  # 解析Python Docstrings
+markdown==3.7  # Markdown转HTML，用于PDF生成
+
+# Data Visualization (Matplotlib 及其依赖)
+matplotlib==3.8.2  # 绘图库，用于数据可视化
+numpy==1.26.4  # 科学计算基础库，尤其用于数组操作
+kiwisolver==1.4.9  # Matplotlib 的依赖，用于布局算法
+cycler==0.12.1  # Matplotlib 的依赖，用于颜色和标记的循环
+pyparsing==3.2.5  # Matplotlib 的依赖，用于解析表达式
+contourpy==1.3.2  # Matplotlib 的依赖，用于等高线图
+kaleido
+plotly
+
+# 类型提示与运行时检查
+typing_extensions==4.12.2  # 包含未来版本Python的类型提示功能
+typing-inspect==0.9.0  # 检查类型提示的工具
+typing-inspection==0.4.2 # 另一个类型检查工具
+mypy_extensions==1.1.0 # MyPy的额外类型功能
+
+# 环境/系统工具
+pip==25.3  # Python包安装管理
+setuptools==63.2.0  # 构建和分发Python包
+packaging==24.2  # Python核心的打包工具库
+distro==1.9.0 # 用于获取操作系统发行版信息
+sniffio==1.3.1 # 用于检测当前代码是在哪种异步运行时下运行 (asyncio 或 trio)
+
+# 异常处理
+exceptiongroup # Python 3.11+ 的 exception group 向后兼容
+
+# 其他通用库或特定用途
+blinker==1.9.0 # 基于Python信号/事件分发，常用于Flask等框架
+certifi==2025.11.12 # 用于SSL证书验证
+anyio # 异步多后端（asyncio/trio）兼容性库，常用于httpx
+propcache==0.4.1 # 属性缓存或属性相关的优化

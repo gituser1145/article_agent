@@ -1,0 +1,95 @@
+{
+  "groups": {
+    "e722f221-2a7e-40be-9a0d-079660c4e11c": {
+      "id": "e722f221-2a7e-40be-9a0d-079660c4e11c",
+      "name": "雀巢",
+      "description": "",
+      "created_at": "2025-11-28T16:41:31.713692",
+      "file_count": 0
+    },
+    "12ed87ef-bdf8-4e8e-ac7b-ff4688f322c9": {
+      "id": "12ed87ef-bdf8-4e8e-ac7b-ff4688f322c9",
+      "name": "速度测试临时组",
+      "description": "用于LLM速度测试",
+      "created_at": "2025-11-28T18:47:01.999613",
+      "file_count": 0
+    },
+    "d904b2d5-3da3-47a4-b1df-c9b4f18a5227": {
+      "id": "d904b2d5-3da3-47a4-b1df-c9b4f18a5227",
+      "name": "速度测试临时组",
+      "description": "用于LLM速度测试",
+      "created_at": "2025-11-28T19:01:44.739097",
+      "file_count": 0
+    },
+    "4780fb44-f7b2-4cb6-9555-71a11865fede": {
+      "id": "4780fb44-f7b2-4cb6-9555-71a11865fede",
+      "user_id": 1,
+      "name": "西昊",
+      "description": "",
+      "created_at": "2025-12-01T12:28:56.849941",
+      "file_count": 0
+    },
+    "c1f19d2a-3e68-4864-b8e6-22c6875108ed": {
+      "id": "c1f19d2a-3e68-4864-b8e6-22c6875108ed",
+      "user_id": 2,
+      "name": "雀巢",
+      "description": "",
+      "created_at": "2025-12-10T12:30:41.556634",
+      "file_count": 0
+    }
+  },
+  "files": {
+    "d8c0c8b6-9fed-41c8-adc7-183bb0ff6f95": {
+      "id": "d8c0c8b6-9fed-41c8-adc7-183bb0ff6f95",
+      "group_id": "e722f221-2a7e-40be-9a0d-079660c4e11c",
+      "name": "雀巢GEO知识库-核心精简版(1).pdf",
+      "file_type": "pdf",
+      "size": 1728278,
+      "uploaded_at": "2025-11-28T16:41:37.655905",
+      "file_path": "knowledge_bases\\e722f221-2a7e-40be-9a0d-079660c4e11c\\d8c0c8b6-9fed-41c8-adc7-183bb0ff6f95.pdf",
+      "description": null
+    },
+    "0b774b21-9146-46bf-a05e-492b03e743e6": {
+      "id": "0b774b21-9146-46bf-a05e-492b03e743e6",
+      "group_id": "12ed87ef-bdf8-4e8e-ac7b-ff4688f322c9",
+      "name": "d8c0c8b6-9fed-41c8-adc7-183bb0ff6f95.pdf",
+      "file_type": "pdf",
+      "size": 1728278,
+      "uploaded_at": "2025-11-28T18:47:01.999613",
+      "file_path": "knowledge_bases\\12ed87ef-bdf8-4e8e-ac7b-ff4688f322c9\\0b774b21-9146-46bf-a05e-492b03e743e6.pdf",
+      "description": null
+    },
+    "bf033606-a95a-4f5d-afb5-254ed6eec040": {
+      "id": "bf033606-a95a-4f5d-afb5-254ed6eec040",
+      "group_id": "d904b2d5-3da3-47a4-b1df-c9b4f18a5227",
+      "name": "d8c0c8b6-9fed-41c8-adc7-183bb0ff6f95.pdf",
+      "file_type": "pdf",
+      "size": 1728278,
+      "uploaded_at": "2025-11-28T19:01:44.749353",
+      "file_path": "knowledge_bases\\d904b2d5-3da3-47a4-b1df-c9b4f18a5227\\bf033606-a95a-4f5d-afb5-254ed6eec040.pdf",
+      "description": null
+    },
+    "38dcaadb-aa85-482b-8ef5-ed9f6ca702ec": {
+      "id": "38dcaadb-aa85-482b-8ef5-ed9f6ca702ec",
+      "group_id": "4780fb44-f7b2-4cb6-9555-71a11865fede",
+      "user_id": 1,
+      "name": "雀巢GEO知识库-核心精简版(1).pdf",
+      "file_type": "pdf",
+      "size": 1728278,
+      "uploaded_at": "2025-12-01T12:29:08.706598",
+      "file_path": "knowledge_bases\\1\\4780fb44-f7b2-4cb6-9555-71a11865fede\\38dcaadb-aa85-482b-8ef5-ed9f6ca702ec.pdf",
+      "description": null
+    },
+    "fdbfe4c6-b957-4bac-8c05-4dc0c0b62b43": {
+      "id": "fdbfe4c6-b957-4bac-8c05-4dc0c0b62b43",
+      "group_id": "c1f19d2a-3e68-4864-b8e6-22c6875108ed",
+      "user_id": 2,
+      "name": "38dcaadb-aa85-482b-8ef5-ed9f6ca702ec.pdf",
+      "file_type": "pdf",
+      "size": 1728278,
+      "uploaded_at": "2025-12-10T12:31:04.044345",
+      "file_path": "knowledge_bases\\2\\c1f19d2a-3e68-4864-b8e6-22c6875108ed\\fdbfe4c6-b957-4bac-8c05-4dc0c0b62b43.pdf",
+      "description": null
+    }
+  }
+}
